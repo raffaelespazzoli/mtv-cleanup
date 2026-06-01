@@ -17,7 +17,7 @@ usage() {
   echo "  - All populator pods (populate-* pods)"
   echo "  - All migration-plan-* pods"
   echo "  - All prime-* PVCs"
-  echo "  - migr-* PVCs that have no VM associated"
+  echo "  - migr PVCs that have no VM associated"
   echo ""
   echo "Options:"
   echo "  --dry-run       Print what would be deleted without actually deleting"
@@ -46,7 +46,7 @@ if [[ ! -f "$INPUT" ]]; then
   exit 1
 fi
 
-DELETED_PVCS_FILE="deleted-pvcs.yaml"
+DELETED_PVCS_FILE="deleted-pvs.yaml"
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
@@ -86,8 +86,8 @@ patch_remove_finalizer() {
 mapfile -t PRIME_PODS < <(jq -r '[.[]["prime-pods"][]] | unique | .[]' "$INPUT")
 mapfile -t MIGR_PLAN_PODS < <(jq -r '[.[]["migr-pods"][] | select(startswith("migration-plan-"))] | unique | .[]' "$INPUT")
 mapfile -t PRIME_PVCS < <(jq -r '[.[]["prime-pvc"]] | unique | .[]' "$INPUT")
-mapfile -t ORPHAN_MIGR_PVCS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0) and (."migr-pvc" | startswith("migr-"))) | ."migr-pvc"] | unique | .[]' "$INPUT")
-mapfile -t VXVPS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0) and (."migr-pvc" | startswith("migr-"))) | .vxvp | select(. != null)] | unique | .[]' "$INPUT")
+mapfile -t ORPHAN_MIGR_PVCS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0)) | ."migr-pvc"] | unique | .[]' "$INPUT")
+mapfile -t VXVPS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0)) | .vxvp | select(. != null)] | unique | .[]' "$INPUT")
 
 echo "==================================="
 echo "MTV Cleanup Summary"
@@ -106,7 +106,7 @@ echo ""
 mapfile -t ALL_PVS < <(jq -r '[.[] | select(
   (.pv != null) and (
     (."migr-pvc" == null) or
-    (."migr-pvc" != null and (.vms | length == 0) and (."migr-pvc" | startswith("migr-")))
+    (."migr-pvc" != null and (.vms | length == 0))
   )
 ) | .pv] | unique | .[]' "$INPUT")
 
