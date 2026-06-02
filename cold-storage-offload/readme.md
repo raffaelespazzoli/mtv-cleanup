@@ -1,5 +1,9 @@
 # Cold Storage Offload
 
+the general structure that we are tring to cleanup for this mtv migration type if the following
+
+![MTV migration structure](./cold-storage-offload.png)
+
 from the correct namespace run the following commads
 
 ```sh
