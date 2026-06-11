@@ -85,9 +85,9 @@ patch_remove_finalizer() {
 
 mapfile -t PRIME_PODS < <(jq -r '[.[]["prime-pods"][]] | unique | .[]' "$INPUT")
 mapfile -t MIGR_PLAN_PODS < <(jq -r '[.[]["migr-pods"][] | select(startswith("migration-plan-"))] | unique | .[]' "$INPUT")
-mapfile -t PRIME_PVCS < <(jq -r '[.[]["prime-pvc"]] | unique | .[]' "$INPUT")
+mapfile -t PRIME_PVCS < <(jq -r '[.[] | ."prime-pvc" | select(. != null)] | unique | .[]' "$INPUT")
 mapfile -t ORPHAN_MIGR_PVCS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0)) | ."migr-pvc"] | unique | .[]' "$INPUT")
-mapfile -t VXVPS < <(jq -r '[.[] | select(."migr-pvc" != null and (.vms | length == 0)) | .vxvp | select(. != null)] | unique | .[]' "$INPUT")
+mapfile -t VXVPS < <(jq -r '[.[] | .vxvp | select(. != null)] | unique | .[]' "$INPUT")
 
 echo "==================================="
 echo "MTV Cleanup Summary"
